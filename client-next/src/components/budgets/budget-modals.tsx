@@ -275,6 +275,7 @@ export function BudgetLineModal({ isOpen, onClose, view, editing, canReserve, on
   // for this expense type, or last year's spend for the overhead. It is only a starting point to add to or reduce.
   const suggestable = !editing && costObject !== 'RESERVE' && !!objectId;
   const { data: suggestion, isFetching: suggesting } = useLineSuggestion(costObject, objectId, typeId, plan?.fy, suggestable);
+  const autoNote = useRef(false);
   const apply = (sug: NonNullable<typeof suggestion>) => {
     if (sug.amount == null) { setTotal(''); setPeriods(Array(12).fill('')); if (autoNote.current) { setNote(''); autoNote.current = false; } return; }
     if (sug.shape === 'month' && sug.months) { setMode('month'); setPeriods(Array.from({ length: 12 }, (_, i) => (sug.months![i] ? String(sug.months![i]) : ''))); }
@@ -282,7 +283,6 @@ export function BudgetLineModal({ isOpen, onClose, view, editing, canReserve, on
     if (sug.note && (!note.trim() || autoNote.current)) { setNote(sug.note); autoNote.current = true; }
     if (sug.type_id && !typeId) setTypeId(String(sug.type_id));
   };
-  const autoNote = useRef(false);
   const appliedFor = useRef('');
   useEffect(() => { if (!isOpen) { appliedFor.current = ''; autoNote.current = false; } }, [isOpen]);
   useEffect(() => {
